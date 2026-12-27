@@ -1,6 +1,7 @@
-package com.dscommerce.dscommerce.Controllers.Handlers;
+package com.dscommerce.dscommerce.DTO;
 
 import java.time.Instant;
+import java.util.List;
 
 public class CustomError {
     private Instant timestamp;
@@ -21,10 +22,6 @@ public class CustomError {
 
     public String getStatus() {
         return status;
-    }
-
-    public String getError() {
-        return error;
     }
 
     public String getPath() {

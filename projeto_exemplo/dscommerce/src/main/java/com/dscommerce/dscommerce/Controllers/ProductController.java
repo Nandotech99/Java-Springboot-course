@@ -3,6 +3,7 @@ package com.dscommerce.dscommerce.Controllers;
 import com.dscommerce.dscommerce.DTO.ProductDTO;
 import com.dscommerce.dscommerce.Services.Exceptions.DatabaseException;
 import com.dscommerce.dscommerce.Services.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,7 +35,7 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity <ProductDTO> insert(@RequestBody ProductDTO dto){ // REQUEST BODY USANDO PARA RECEBER  O CORPO DO JSON
+    public ResponseEntity <ProductDTO> insert(@Valid @RequestBody ProductDTO dto){ // REQUEST BODY USANDO PARA RECEBER  O CORPO DO JSON
         dto= service.insert(dto);
 
         // PARA  RETORNAR COM O LINK DO RECURSO CRIADO NO HEADER
@@ -45,7 +46,7 @@ public class ProductController {
 
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public ProductDTO uptade(@PathVariable Long id, @RequestBody ProductDTO dto){
+    public ProductDTO uptade(@PathVariable Long id, @Valid @RequestBody ProductDTO dto){
 
     return service.uptade(id ,dto);
     }

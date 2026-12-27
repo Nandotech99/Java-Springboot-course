@@ -80,6 +80,7 @@ public class ProductService {
         if(!productRepository.existsById(id)){
             throw new NotFoundException("Produto não encontrado!");
         }
+
         try {
             productRepository.deleteById(id);
         }
