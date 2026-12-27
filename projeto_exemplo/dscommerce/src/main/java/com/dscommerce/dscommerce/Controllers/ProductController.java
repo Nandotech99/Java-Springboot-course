@@ -1,6 +1,7 @@
 package com.dscommerce.dscommerce.Controllers;
 
 import com.dscommerce.dscommerce.DTO.ProductDTO;
+import com.dscommerce.dscommerce.Services.Exceptions.DatabaseException;
 import com.dscommerce.dscommerce.Services.ProductService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,7 @@ public class ProductController {
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ProductDTO findById(@PathVariable Long id){ // PARA REBECER A VARIAVEL PELA ROTA
+
         return service.findById(id);
     }
 
@@ -50,7 +52,7 @@ public class ProductController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id){
+    public void delete(@PathVariable Long id) throws DatabaseException {
         service.delete(id);
     }
 }

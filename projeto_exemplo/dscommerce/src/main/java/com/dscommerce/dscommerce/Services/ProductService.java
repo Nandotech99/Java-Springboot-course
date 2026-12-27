@@ -3,12 +3,16 @@ package com.dscommerce.dscommerce.Services;
 import com.dscommerce.dscommerce.DTO.ProductDTO;
 import com.dscommerce.dscommerce.Entities.Product;
 import com.dscommerce.dscommerce.Repositories.ProductRepository;
+import com.dscommerce.dscommerce.Services.Exceptions.DatabaseException;
+import com.dscommerce.dscommerce.Services.Exceptions.NotFoundException;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.Optional;
 
 @Service
 public class ProductService {
@@ -18,8 +22,9 @@ public class ProductService {
 
     @Transactional(readOnly = true)
     public ProductDTO findById(Long id){
-        Optional<Product> result = productRepository.findById(id);
-        Product product = result.get();
+
+        Product product= productRepository.findById(id).orElseThrow(
+           ()-> new NotFoundException("Produto não encontrado"));
 
         ProductDTO dto =new ProductDTO(product.getId(),
                 product.getName(),
@@ -30,7 +35,7 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ProductDTO> findAll(Pageable pageable){
+    public Page<ProductDTO> findAll(Pageable pageable){ // PAGE E PAGEABLE É PARA CRIAR UA COLEÇÃO EM PAGINA DA WEB
 
         Page<Product> result=productRepository.findAll(pageable);
 
@@ -46,27 +51,41 @@ public class ProductService {
     public ProductDTO insert (ProductDTO dto){
 
         Product product=new Product();
+
         converterParaEntidade(product,dto);
 
         productRepository.save(product);
 
         return new ProductDTO(product);
     }
-    @Transactional
-    public ProductDTO uptade  (Long id,ProductDTO dto){
-
-        Product product=productRepository.getReferenceById(id); // ESSE METODO ENCONTRA O OBJETO NO JAVA,NÃO NO BANDO DADOS
-
-   converterParaEntidade(product,dto);
-        productRepository.save(product);
-
-        return new ProductDTO(product);
-    }
 
     @Transactional
-    public void delete(Long id) {
-        productRepository.deleteById(id);
+    public ProductDTO uptade  (Long id,ProductDTO dto) {
+        try {
+            Product product = productRepository.getReferenceById(id); // ESSE METODO ENCONTRA O OBJETO NO JAVA,NÃO NO BANDO DADOS
+
+            converterParaEntidade(product, dto);
+            productRepository.save(product);
+
+            return new ProductDTO(product);
+
+        } catch (EntityNotFoundException e) {
+
+            throw new NotFoundException("Produto não encontrdo");
+        }
     }
+
+    @Transactional(propagation = Propagation.SUPPORTS)
+    public void delete(Long id) throws DatabaseException {
+        if(!productRepository.existsById(id)){
+            throw new NotFoundException("Produto não encontrado!");
+        }
+        try {
+            productRepository.deleteById(id);
+        }
+        catch (DataIntegrityViolationException e) {
+            throw new DatabaseException("Falha de integridade referencial");
+        }    }
 
     // CONVERTE DTO PARA PRODUTO
     private void converterParaEntidade(Product product, ProductDTO dto) {
